@@ -603,6 +603,22 @@ class Run:
         self._timer(sec, summary.name).summaries.append(summary)
 
     def _add_text(self, sec: Section, rec: Dict[str, Any]) -> None:
+        if rec.get("print") == "rank_data":
+            payload = rec.get("text", "")
+            lines = rec.get("lines", [])
+            if not payload and not lines and not rec.get("data"):
+                return
+        if rec.get("scope") == "global" and rec.get("print") is None:
+            lines = rec.get("lines", [])
+            if not lines and isinstance(rec.get("text"), str):
+                lines = rec["text"].splitlines()
+            if len(lines) == 1:
+                line = _ANSI.sub("", str(lines[0])).strip()
+                start = re.fullmatch(r"== (.+?) :: (.*?) ==", line)
+                end = re.fullmatch(r"== end (.+?) ==", line)
+                if ((start and start.group(1) == sec.path and start.group(2) == sec.title) or
+                        (end and end.group(1) == sec.path)):
+                    return
         name = rec.get("print") or ""
         calls = sec.prints.setdefault(name, [])
         call = rec.get("call")
@@ -698,6 +714,7 @@ def _human_v2_records(text: str) -> Iterator[Dict[str, Any]]:
     timer_location = None
     timer_columns = None
     json_schema = None
+    json_schema_buffer = None
     seq = 0
 
     def expand_human_json(template: Any, values: Any) -> Any:
@@ -731,6 +748,14 @@ def _human_v2_records(text: str) -> Iterator[Dict[str, Any]]:
 
     for raw in text.split("\n"):
         line = _ANSI.sub("", raw).rstrip("\r")
+        if json_schema_buffer is not None:
+            json_schema_buffer += line
+            try:
+                json_schema = json.loads(json_schema_buffer)
+            except ValueError:
+                continue
+            json_schema_buffer = None
+            continue
         start = re.match(r"^== (.+?) :: (.*?) ==\s*$", line)
         end = re.match(r"^== end (.+?) ==\s*$", line)
         if start:
@@ -749,17 +774,23 @@ def _human_v2_records(text: str) -> Iterator[Dict[str, Any]]:
             print_name = named.group(1) or "all-ranks"
             call += 1
             json_schema = None
+            json_schema_buffer = None
             continue
         if re.match(r"^-- end all-ranks:", line):
             print_name = None
             json_schema = None
+            json_schema_buffer = None
             continue
-        schema_line = re.match(r"^schema:\s*(.+?)\s*$", line)
+        schema_line = re.match(r"^schema:\s*(.*?)\s*$", line)
         if schema_line and print_name:
-            try:
-                json_schema = json.loads(schema_line.group(1))
-            except ValueError:
-                json_schema = None
+            schema_text = schema_line.group(1)
+            if schema_text:
+                try:
+                    json_schema = json.loads(schema_text)
+                except ValueError:
+                    json_schema = None
+            else:
+                json_schema_buffer = ""
             continue
         timer = re.match(r"^timers \[([^]]+)\]  \((.*?)\)\s*$", line)
         if timer:

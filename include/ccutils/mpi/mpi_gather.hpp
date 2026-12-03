@@ -216,10 +216,11 @@ inline void all_print(MPI_Comm comm, const char* print_name,
       if (compatible) {
         compact_human_json = true;
         ccutils::human_printf("-- all-ranks: %s --\n", print_name ? print_name : "");
-        ccutils::human_printf("schema: %s\n", ccutils::mpi::json_schema_template(schema).dump().c_str());
+        ccutils::human_printf("schema:\n%s\n",
+                              ccutils::mpi::json_schema_template(schema).dump(2).c_str());
         for (int i = 0; i < size; ++i) {
           Json compact = ccutils::mpi::compact_json_values(values[static_cast<std::size_t>(i)], schema);
-          ccutils::human_printf("[r%d] %s\n", world_ranks[static_cast<std::size_t>(i)], compact.dump().c_str());
+          ccutils::human_printf("[r%3d] %s\n", world_ranks[static_cast<std::size_t>(i)], compact.dump().c_str());
         }
         ccutils::human_printf("-- end all-ranks: %s --\n", print_name ? print_name : "");
       }

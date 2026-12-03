@@ -286,9 +286,10 @@ do { \
     int ccutils_ap_comm_name_size_ = 0; \
     MPI_Comm_get_name(_CCUTILS_COMM, ccutils_ap_comm_name_, &ccutils_ap_comm_name_size_); \
     ccutils_ap_comm_name_[ccutils_ap_comm_name_size_] = '\0'; \
-    ccutils::machine::text_records(ccutils_ap_name_, \
-        std::string(ccutils_ap_buffer_, ccutils_ap_size_), ccutils::machine::Scope::Rank, \
-        ccutils_ap_comm_name_); \
+    if (ccutils_ap_size_ != 0) \
+        ccutils::machine::text_records(ccutils_ap_name_, \
+            std::string(ccutils_ap_buffer_, ccutils_ap_size_), ccutils::machine::Scope::Rank, \
+            ccutils_ap_comm_name_); \
     std::vector<std::string> ccutils_ap_records_ = ccutils::machine_capture_end(); \
     std::string ccutils_ap_machine_; \
     for (size_t ccutils_ap_i_ = 0; ccutils_ap_i_ < ccutils_ap_records_.size(); ++ccutils_ap_i_) { \
@@ -344,10 +345,11 @@ class MpiSection {
   static void start(const std::string& name, const char* title) {
     mpi_rank();
     machine::section_push(name.c_str());
-    CCUTILS_MPI_PRINT_ONCE(
+    CCUTILS_MPI_ONCE(
       if (human_v2()) human_section_start(machine::section_path(), title);
       else human_printf(CCUTILS_FMT_SECTION_START, name.c_str(), title);
       human_flush(); machine::emit_section_start(title));
+    CCUTILS_FLUSH_WAIT(mpi_flush_wait_us());
     machine::begin_mpi_section_records();
   }
   static void end_named(const std::string& name, const char* print_name = "rank_data") {
@@ -375,10 +377,11 @@ class MpiSection {
 #endif
     machine::flush_deferred_records();
     machine::resume_mpi_section_records(_ccutils_defer_depth > 0 ? _ccutils_defer_depth - 1 : 0);
-    CCUTILS_MPI_PRINT_ONCE(
+    CCUTILS_MPI_ONCE(
       if (human_v2()) human_section_end(machine::section_path());
       else human_printf(CCUTILS_FMT_SECTION_END, name.c_str());
       human_flush());
+    CCUTILS_FLUSH_WAIT(mpi_flush_wait_us());
     machine::section_end(name.c_str(), mpi_rank() == 0, true);
   }
 

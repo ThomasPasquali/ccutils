@@ -232,6 +232,8 @@ inline void emit_run_start() {
   Record record("run_start", Scope::Global, false);
   record.str("ccutils_version", CCUTILS_VERSION)
       .str("format", ccutils::format_name());
+  const int world_rank = known_world_rank();
+  if (world_rank >= 0) record.rank(world_rank);
   if (c.has_mpi) {
     record.raw("mpi", std::string("{\"library\":") + quote(c.mpi_library) +
                           ",\"world_size\":" + std::to_string(c.mpi_world_size) +

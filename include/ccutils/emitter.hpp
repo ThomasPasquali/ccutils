@@ -429,10 +429,11 @@ inline void human_v2_timer(const char* title, const char* name, std::size_t n,
     location = default_location;
   }
   if (human_v2_last_timer_location() != location) {
-    human_printf("timers [ms]  (%s)\n  name   n     avg     sd     min     max     sum\n", location);
+    human_printf("timers [ms]  (%s)\n  %-30s %6s %10s %10s %10s %10s %10s\n",
+                 location, "name", "n", "avg", "sd", "min", "max", "sum");
     human_v2_last_timer_location() = location;
   }
-  human_printf("  %s   %zu  %.*f  %.*f  %.*f  %.*f  %.*f\n\n", name, n,
+  human_printf("  %-30s %6zu %10.*f %10.*f %10.*f %10.*f %10.*f\n", name, n,
                precision, avg, precision, sd, precision, min, precision, max, precision, sum);
   (void)title;
 }
@@ -440,9 +441,10 @@ inline void human_v2_sample(const char* name, std::size_t index, double value) {
   const char* precision_text = std::getenv("CCUTILS_HUMAN_PRECISION");
   int precision = precision_text ? std::atoi(precision_text) : 3;
   if (precision < 0 || precision > 12) precision = 3;
-  human_printf("timers [ms]  (rank %d)\n  name   n     avg      sd      min      max      sum\n",
-               known_world_rank() < 0 ? 0 : known_world_rank());
-  human_printf("  %s   1  %.*f    %.*f   %.*f   %.*f   %.*f\n\n", name,
+  human_printf("timers [ms]  (rank %d)\n  %-30s %6s %10s %10s %10s %10s %10s\n",
+               known_world_rank() < 0 ? 0 : known_world_rank(),
+               "name", "n", "avg", "sd", "min", "max", "sum");
+  human_printf("  %-30s %6d %10.*f %10.*f %10.*f %10.*f %10.*f\n", name, 1,
                precision, value, precision, 0.0, precision, value, precision, value, precision, value);
   (void)index;
 }
