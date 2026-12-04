@@ -417,6 +417,21 @@ class Run:
         return sec
 
     def _new_section(self, path: str, parent: Optional[Section]) -> Section:
+        existing = self._by_path.get(path, [])
+        if existing and existing[-1].implicit:
+            sec = existing[-1]
+            if sec.parent is not parent:
+                if sec.parent is None:
+                    self.roots.remove(sec)
+                else:
+                    sec.parent.children.remove(sec)
+                sec.parent = parent
+                (parent.children if parent is not None else self.roots).append(sec)
+            sec.implicit = False
+            warning = f"section '{path}' referenced before it was opened"
+            self.warnings = [message for message in self.warnings if message != warning]
+            return sec
+
         sec = Section(path.rsplit("/", 1)[-1], path, parent)
         (parent.children if parent is not None else self.roots).append(sec)
         self._by_path.setdefault(path, []).append(sec)
