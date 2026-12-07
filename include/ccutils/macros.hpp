@@ -299,5 +299,7 @@ inline nlohmann::json& named_json(const std::string& name) {
 #endif
 #define CCUTILS_SECTION_PATH_TIMER(path, timer_name) \
   ccutils::TimerRef timer_name = ccutils::section((path)).timer(#timer_name);
+#define CCUTILS_SECTION_PATH_TIMER_ALL(path, timer_name) \
+  ccutils::TimerRef timer_name = ccutils::section((path)).timer_all(#timer_name);
 
 #endif

@@ -141,7 +141,9 @@ class SectionRef {
   bool is_open() const { return data_ != nullptr && data_->open; }
   const std::string& name() const { return name_; }
   TimerRef timer(const std::string& timer_name);
+  TimerRef timer_all(const std::string& timer_name);
   MpiTimer& mpi_timer(const std::string& timer_name);
+  MpiTimer& mpi_timer_all(const std::string& timer_name);
   void add_timer_emitter(const std::string& timer_name,
                          const std::function<void()>& emit) {
     if (!is_open()) return;

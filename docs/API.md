@@ -25,6 +25,25 @@ global JSON, MPI rank-local JSON, and timers explicitly obtained through
 `ccutils::section(path).timer(name)` or (with MPI headers) `.mpi_timer(name)`; nonempty
 values are emitted when that section closes. MPI timer names and close order must match on
 all ranks because each timer is reported collectively.
+
+Use `CCUTILS_SECTION_PATH_TIMER_ALL(path, name)` for CPU timers, or
+`CCUTILS_SECTION_PATH_MPI_TIMER_ALL(path, name)` for MPI timers. Each close callback emits
+the summary and every recorded sample. The MPI macro is available from
+`<ccutils/mpi/mpi_timers.hpp>`; all ranks must register and close the MPI timer collectively.
+
+```cpp
+CCUTILS_SECTION_PATH_TIMER_ALL("bfs_execution", bfs_run)
+// Record timings with bfs_run.start() and bfs_run.stop().
+CCUTILS_SECTION_PATH_END("bfs_execution")
+```
+
+For MPI, include `<ccutils/mpi/mpi_timers.hpp>` and use:
+
+```cpp
+CCUTILS_SECTION_PATH_MPI_TIMER_ALL("bfs_execution", bfs_run)
+// Record timings collectively with bfs_run.start() and bfs_run.stop().
+CCUTILS_SECTION_PATH_END("bfs_execution")
+```
 JSON keys and values use nlohmann/json assignment rules. Define `CCUTILS_NO_JSON` to
 disable JSON support.
 

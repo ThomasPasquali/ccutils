@@ -336,6 +336,16 @@ inline MpiTimer& SectionRef::mpi_timer(const std::string& timer_name) {
   return result;
 }
 
+/* A section-owned MPI timer that collectively emits raw samples on close. */
+inline MpiTimer& SectionRef::mpi_timer_all(const std::string& timer_name) {
+  MpiTimer& result = ccutils::mpi_timer(timer_name);
+  add_timer_emitter(timer_name, [timer_name]() {
+    ccutils::mpi_timer(timer_name).print_stats(timer_name.c_str(), MPI_COMM_WORLD,
+                                                0, 0, true);
+  });
+  return result;
+}
+
 }  // namespace ccutils
 
 // Historical global name, kept so existing code compiles. It is unrelated to
@@ -357,6 +367,10 @@ typedef ccutils::MpiTimer TimerStats;
 
 /* Binds the MPI timer called `name` (defined elsewhere) to a local reference. */
 #define CCUTILS_MPI_TIMER_USE(name) ccutils::MpiTimer& name = ccutils::mpi_timer(#name);
+
+/* Register a section-owned MPI timer that emits raw samples collectively at close. */
+#define CCUTILS_SECTION_PATH_MPI_TIMER_ALL(path, timer_name) \
+  ccutils::MpiTimer& timer_name = ccutils::section((path)).mpi_timer_all(#timer_name);
 
 /**********************************************************************/
 /*                          MPI TIMER OPERATIONS                      */

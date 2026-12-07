@@ -252,6 +252,16 @@ inline TimerRef SectionRef::timer(const std::string& timer_name) {
   return result;
 }
 
+/* A section-owned timer that emits its summary and every recorded sample on close. */
+inline TimerRef SectionRef::timer_all(const std::string& timer_name) {
+  const TimerRef result = ccutils::timer(timer_name);
+  add_timer_emitter(timer_name, [timer_name]() {
+    ccutils::timer(timer_name).print("Timer");
+    ccutils::timer(timer_name).print_all();
+  });
+  return result;
+}
+
 /* Starts the named timer now and records a sample when the object goes out of scope. */
 class ScopedTimer {
  public:
