@@ -400,6 +400,9 @@ function json(rs){
   canCmp?[b('Tree',()=>{S.jmode='tree';render()},'',mode==='tree'),b('Compare ranks',()=>{S.jmode='cmp';render()},'Values side by side, one column per rank',mode==='cmp')]:null,
   mode==='tree'?[b('Collapse',()=>{S.jd=0;render()}),b('Level 1',()=>{S.jd=1;render()}),b('Level 2',()=>{S.jd=2;render()}),b('Expand all',()=>{S.jd=99;render()})]:h('label',{},dc,'Differences only'),
   b('Copy JSON',()=>copy(JSON.stringify(recs.length>1?Object.fromEntries(recs.map(r=>[r.b||'line '+(r.i+1),r.j])):recs[0].j,null,2),'Copied JSON')),
+  b('Copy structure',()=>{const shape=o=>Array.isArray(o)?(o.length?[shape(o[0])]:[]):o===null?'null':o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,shape(v)])):typeof o;
+   const value=recs.length>1?Object.fromEntries(recs.map(r=>[r.b||'line '+(r.i+1),shape(r.j)])):shape(recs[0].j);
+   copy(JSON.stringify(value,null,2),'Copied JSON structure')}),
   h('span',{class:'mu'},'Click a value to copy its path; hover a node for copy / table.'));
  jbud=3000;
  if(mode==='cmp')return h('div',{},bar,cmp(recs,q));
